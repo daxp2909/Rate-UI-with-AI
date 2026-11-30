@@ -1,0 +1,16 @@
+{
+  "name": "rate-ui-with-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Upload a screenshot and get an instant AI rating, entirely in the browser.",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0",
+    "vitest": "^3.2.4"
+  }
+}
