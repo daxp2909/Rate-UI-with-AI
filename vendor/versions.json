@@ -1,0 +1,14 @@
+{
+  "@tensorflow/tfjs": {
+    "version": "4.22.0",
+    "file": "tf.min.js",
+    "sha384": "bc4f216d527895ecda928e6b96f13b6d8d015735a516166770f95c92ba8dc1c510a55b606c4353819f1305b9cf8d9ade",
+    "source": "https://registry.npmjs.org/@tensorflow/tfjs/-/tfjs-4.22.0.tgz → package/dist/tf.min.js"
+  },
+  "@teachablemachine/image": {
+    "version": "0.8.5",
+    "file": "teachablemachine-image.min.js",
+    "sha384": "e10e1fcda46bfdb3f206239eaed696b99f199fdf3bbc05aab4d2db2fa87eb5ffd8f9f9698abb72a854ddeeaf442f18d2",
+    "source": "https://registry.npmjs.org/@teachablemachine/image/-/image-0.8.5.tgz → package/dist/teachablemachine-image.min.js"
+  }
+}

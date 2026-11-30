@@ -2,237 +2,338 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="description" content="Upload a screenshot and get an instant AI rating. Runs entirely in your browser — your image is never uploaded anywhere.">
     <title>Rate UI with AI</title>
     <style>
-        /* Keep your existing CSS without major changes */
+        :root {
+            /* #0056b3 on white is 7.04:1 — the old #007bff was 3.98:1 and
+               failed WCAG AA for button labels and body-sized text. */
+            --brand: #0056b3;
+            --brand-dark: #00408a;
+            --brand-tint: #e8f0fb;
+            --ink: #1c2530;
+            --muted: #4a5568;
+            --surface: #ffffff;
+            --page: #f4f6f8;
+            --danger: #a4161a;
+            --radius: 10px;
+            --shadow: 0 6px 16px rgba(16, 34, 56, 0.12);
+        }
+
+        * { box-sizing: border-box; }
+
+        [hidden] { display: none !important; }
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f6f8;
-            color: #333;
+            background-color: var(--page);
+            color: var(--ink);
             margin: 0;
             padding: 0;
+            line-height: 1.5;
             text-align: center;
         }
+
         #header {
-            background-color: #007bff;
+            background-color: var(--brand);
             color: #fff;
-            padding: 20px 0;
+            padding: 20px 16px;
             margin-bottom: 30px;
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
         }
+
         #header h1 {
             margin: 0;
             font-size: 28px;
             font-weight: 600;
         }
-        #upload-container {
+
+        main {
+            max-width: 640px;
             margin: 0 auto;
+            padding: 0 16px 48px;
+        }
+
+        #upload-container,
+        #result-container {
+            background-color: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
             padding: 30px;
-            max-width: 600px;
-            background-color: #fff;
-            border-radius: 10px;
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
             text-align: center;
         }
-        #upload-container h2 {
-            margin-top: 0;
+
+        #upload-container h2,
+        #result-container h2 {
+            margin: 0 0 8px;
             font-size: 22px;
-            color: #007bff;
-            margin-bottom: 20px;
+            color: var(--brand);
         }
-        #upload-container input[type="file"] {
+
+        .hint {
+            margin: 0 0 18px;
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        label {
             display: block;
-            margin: 20px auto;
-            padding: 10px;
-            border: 2px solid #007bff;
-            border-radius: 8px;
-            background-color: #fff;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 15px;
+        }
+
+        #upload-input {
+            display: block;
+            margin: 0 auto 18px;
+            padding: 12px;
+            border: 2px dashed var(--brand);
+            border-radius: var(--radius);
+            background-color: var(--brand-tint);
             cursor: pointer;
-            outline: none;
-            font-size: 16px;
-        }
-        #image-preview {
-            display: none;
+            font-size: 15px;
+            color: var(--ink);
             max-width: 100%;
-            margin: 20px auto;
-            border: 2px solid #ddd;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
         }
+
+        /* Replaces the old rule that deleted the focus outline, which left
+           keyboard users with no visible focus indicator at all. */
+        :focus-visible {
+            outline: 3px solid var(--brand);
+            outline-offset: 2px;
+        }
+
+        /* On the filled buttons a dark ring disappears into the blue, so use a
+           white inner ring plus a dark outer ring instead. */
+        .button-container button:focus-visible {
+            outline-color: #ffffff;
+            box-shadow: 0 0 0 3px var(--brand-dark);
+        }
+
+        #image-preview {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            margin: 18px auto;
+            border: 2px solid #d5dde7;
+            border-radius: var(--radius);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+        }
+
         .button-container {
             display: flex;
+            flex-wrap: wrap;
             justify-content: center;
-            gap: 15px;
-            margin-top: 20px;
+            gap: 12px;
+            margin-top: 18px;
         }
+
         .button-container button {
             padding: 12px 25px;
             font-size: 16px;
+            font-family: inherit;
+            font-weight: 600;
             cursor: pointer;
             border: none;
             border-radius: 8px;
             color: #fff;
-            background-color: #007bff;
-            transition: background-color 0.3s, transform 0.2s;
-            outline: none;
+            background-color: var(--brand);
+            transition: background-color 0.2s, transform 0.1s;
         }
-        .button-container button:hover {
-            background-color: #0056b3;
+
+        .button-container button:hover:not(:disabled) {
+            background-color: var(--brand-dark);
         }
-        .button-container button:active {
+
+        .button-container button:active:not(:disabled) {
             transform: scale(0.98);
         }
+
+        .button-container button:disabled {
+            cursor: not-allowed;
+            background-color: #7f8c9b;
+            color: #fff;
+        }
+
+        .button-container button.secondary {
+            background-color: transparent;
+            color: var(--brand);
+            border: 2px solid var(--brand);
+        }
+
+        .button-container button.secondary:hover:not(:disabled) {
+            background-color: var(--brand-tint);
+        }
+
+        .status {
+            margin: 0;
+            min-height: 1.5em;
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        .status[data-tone="ready"] { color: #14663a; }
+
+        .error {
+            margin: 12px auto 0;
+            padding: 12px 14px;
+            max-width: 46ch;
+            color: var(--danger);
+            background-color: #fdecec;
+            border: 1px solid #f3b9bb;
+            border-radius: 8px;
+            font-size: 15px;
+            text-align: left;
+        }
+
         #loading-spinner {
-            display: none;
-            margin-top: 20px;
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #007bff;
+            display: inline-block;
+            margin: 22px auto 0;
+            border: 4px solid #e3eaf3;
+            border-top: 4px solid var(--brand);
             border-radius: 50%;
-            width: 60px;
-            height: 60px;
+            width: 48px;
+            height: 48px;
             animation: spin 1s linear infinite;
         }
+
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            to { transform: rotate(360deg); }
         }
+
+        @media (prefers-reduced-motion: reduce) {
+            #loading-spinner { animation-duration: 3s; }
+            .button-container button { transition: none; }
+        }
+
         #result-container {
-            margin: 30px auto;
-            padding: 20px;
-            background-color: #fff;
-            border-radius: 10px;
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
-            max-width: 600px;
-            text-align: center;
+            margin-top: 24px;
         }
-        #result-container h2 {
-            margin-top: 0;
-            color: #007bff;
-            font-size: 22px;
-        }
-        #result-container div {
-            margin-bottom: 15px;
+
+        #result-summary {
+            margin: 0 0 18px;
             font-size: 18px;
-            color: #333;
+            font-weight: 600;
+        }
+
+        .result-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            text-align: left;
+        }
+
+        .result-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 4px 10px;
+            margin-bottom: 14px;
+            font-size: 15px;
+        }
+
+        .result-label { font-weight: 600; }
+        .result-percent { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+        .result-track {
+            grid-column: 1 / -1;
+            height: 10px;
+            background-color: #e3eaf3;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .result-fill {
+            display: block;
+            height: 100%;
+            background-color: var(--brand);
+            border-radius: 999px;
+        }
+
+        .result-note {
+            margin: 18px 0 0;
+            font-size: 15px;
+            color: var(--muted);
+            text-align: left;
+        }
+
+        .result-note[data-tone="low"] { color: var(--danger); font-weight: 600; }
+
+        .footer {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 0 16px 40px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
         }
     </style>
 </head>
 <body>
-    <div id="header">
+    <header id="header">
         <h1>Rate UI with AI</h1>
-    </div>
+    </header>
 
-    <div id="upload-container">
-        <h2>Upload an Image</h2>
-        <input type="file" id="upload-input" accept="image/*" />
-        <img id="image-preview" src="" alt="Image Preview" />
-        <div class="button-container">
-            <button id="upload-button" style="display:none;">Upload Image</button>
-            <button id="process-button" style="display:none;">Process Image</button>
-        </div>
-        <div id="loading-spinner"></div>
-    </div>
+    <main>
+        <section id="upload-container" aria-labelledby="upload-heading">
+            <h2 id="upload-heading">Upload a screenshot</h2>
+            <p class="hint" id="upload-hint">
+                PNG, JPEG or WebP, up to 10 MB. The image is analysed in your browser and never uploaded anywhere.
+            </p>
 
-    <div id="result-container"></div>
+            <label for="upload-input">Choose an image</label>
+            <input type="file" id="upload-input" accept="image/png,image/jpeg,image/webp" aria-describedby="upload-hint">
 
-    <!-- Include Polyfills for older browsers -->
-    <script src="https://cdn.jsdelivr.net/npm/promise-polyfill/dist/polyfill.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/fetch/3.0.0/fetch.min.js"></script>
-    <!-- TensorFlow and Teachable Machine scripts -->
-    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
-    <script type="text/javascript">
-        const URL = "https://teachablemachine.withgoogle.com/models/DqxhBVL0Z/";
-        let model, maxPredictions;
-        let imageCanvas = document.createElement("canvas");
-        let uploadedImage = null;
+            <p id="status" class="status" role="status" aria-live="polite"></p>
+            <p id="error" class="error" role="alert" hidden></p>
 
-        async function init() {
-            try {
-                const modelURL = URL + "model.json";
-                const metadataURL = URL + "metadata.json";
-                model = await tmImage.load(modelURL, metadataURL);
-                maxPredictions = model.getTotalClasses();
-                console.log("Model loaded successfully.");
-            } catch (error) {
-                console.error("Error loading model:", error);
-            }
-        }
+            <img id="image-preview" alt="Preview of the image you selected" hidden>
 
-        init();
+            <div class="button-container">
+                <button id="process-button" type="button" disabled>Rate this UI</button>
+                <button id="retry-button" type="button" class="secondary" hidden>Retry loading model</button>
+            </div>
 
-        document.getElementById("upload-input").addEventListener("change", (event) => {
-            const file = event.target.files[0];
-            if (file) {
-                const img = document.getElementById("image-preview");
-                const reader = new FileReader();
+            <div id="loading-spinner" role="status" hidden>
+                <span class="sr-only">Analysing your image…</span>
+            </div>
 
-                reader.onload = function(e) {
-                    img.src = e.target.result;
-                    img.style.display = "block";
-                    uploadedImage = img;
-                    document.getElementById("upload-button").style.display = "block";
-                };
+            <noscript>
+                <p class="error">This demo needs JavaScript to run the model.</p>
+            </noscript>
+        </section>
 
-                reader.onerror = function() {
-                    console.error("Error loading image.");
-                };
+        <section id="result-container" aria-labelledby="result-heading" aria-live="polite" hidden>
+            <h2 id="result-heading">Rating</h2>
+            <p id="result-summary"></p>
+            <ul id="result-bars" class="result-list"></ul>
+            <p id="result-note" class="result-note"></p>
+        </section>
+    </main>
 
-                reader.readAsDataURL(file);
-            } else {
-                document.getElementById("upload-button").style.display = "none";
-            }
-        });
+    <footer class="footer">
+        <p>
+            Runs offline after first load with TensorFlow.js and a Teachable Machine image classifier.
+            A model score is not a substitute for a human design review.
+        </p>
+    </footer>
 
-        document.getElementById("upload-button").addEventListener("click", () => {
-            if (uploadedImage) {
-                document.getElementById("process-button").style.display = "block";
-            } else {
-                alert("Please select an image first.");
-            }
-        });
-
-        document.getElementById("process-button").addEventListener("click", async () => {
-            if (uploadedImage) {
-                document.getElementById("loading-spinner").style.display = "inline-block";
-                try {
-                    imageCanvas.width = uploadedImage.naturalWidth;
-                    imageCanvas.height = uploadedImage.naturalHeight;
-                    const context = imageCanvas.getContext("2d");
-                    context.drawImage(uploadedImage, 0, 0, imageCanvas.width, imageCanvas.height);
-
-                    const prediction = await model.predict(imageCanvas);
-                    displayResults(prediction);
-                } catch (error) {
-                    console.error("Error during prediction:", error);
-                } finally {
-                    document.getElementById("loading-spinner").style.display = "none";
-                }
-            }
-        });
-
-        function displayResults(prediction) {
-    const resultContainer = document.getElementById("result-container");
-    resultContainer.innerHTML = `<h2>UI Rating Result</h2>`;
-
-    // Find the prediction with the highest probability
-    let highestPrediction = prediction[0];
-    for (let i = 1; i < prediction.length; i++) {
-        if (prediction[i].probability > highestPrediction.probability) {
-            highestPrediction = prediction[i];
-        }
-    }
-
-    // Convert class name to a consistent case (e.g., title case)
-    const formattedClassName = highestPrediction.className
-        .toLowerCase()  // Convert to lowercase
-        .replace(/\b\w/g, char => char.toUpperCase());  // Capitalize the first letter of each word
-
-    // Display the class with consistent letter case
-    resultContainer.innerHTML += `<div>Your UI is rated as: <strong style="font-size: 18px; color: #007bff;">${formattedClassName}</strong></div>`;
-}
-
-    </script>
+    <!-- Vendored and pinned to exact versions: no CDN, no floating version
+         tags, no SRI guessing. Versions and hashes are in vendor/README.md. -->
+    <script defer src="./vendor/tf.min.js"></script>
+    <script defer src="./vendor/teachablemachine-image.min.js"></script>
+    <script type="module" src="./app.js"></script>
 </body>
 </html>
